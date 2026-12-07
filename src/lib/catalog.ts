@@ -10,7 +10,7 @@ export interface CatalogQuery {
 
 export const PAGE_SIZE = 12;
 
-export function parseCatalogQuery(params: URLSearchParams): CatalogQuery {
+export function parseCatalogQuery(params: Pick<URLSearchParams, 'get'>): CatalogQuery {
 	const pageParam = Number(params.get('pagina'));
 	const page = Number.isInteger(pageParam) && pageParam > 1 ? pageParam : 1;
 	const text = params.get('busca')?.trim();
