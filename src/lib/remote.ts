@@ -5,9 +5,7 @@ export type AppError =
 	| { kind: 'invalid-payload' };
 
 export type RemoteData<T> =
-	| { status: 'loading' }
-	| { status: 'success'; data: T }
-	| { status: 'error'; error: AppError };
+	{ status: 'loading' } | { status: 'success'; data: T } | { status: 'error'; error: AppError };
 
 /** What a finished request resolves to: a RemoteData that is no longer loading. */
 export type Settled<T> = Exclude<RemoteData<T>, { status: 'loading' }>;
