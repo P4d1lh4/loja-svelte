@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addItem, emptyCart } from '#lib/cart/cart.ts';
 import { toCents } from '#lib/format/money.ts';
-import { ORDERS_STORAGE_KEY, createOrder, loadOrder, maskCpf, saveOrder } from './orders.ts';
+import { createOrder, loadOrder, maskCpf, saveOrder } from './orders.ts';
 import type { CheckoutData } from './schema.ts';
 
 const customer: CheckoutData = {
@@ -23,24 +23,41 @@ const lines = addItem(
 	{ id: 1, title: 'Abajur', price: toCents(19.9), thumbnail: 'https://x/1.webp', stock: 9 },
 	2
 );
+const now = new Date('2026-12-07T12:00:00Z');
 
 describe('pedidos', () => {
 	beforeEach(() => localStorage.clear());
 
 	it('cria o pedido com subtotal e salva para a página de confirmação', () => {
-		const order = createOrder(customer, lines, 'ABC123', new Date('2026-12-07T12:00:00Z'));
+		const order = createOrder(customer, lines, 'ABC123', now);
 		expect(order.subtotal).toBe(3980);
 		expect(saveOrder(order)).toBe(true);
 		expect(loadOrder('ABC123')).toEqual(order);
 		expect(loadOrder('OUTRO')).toBeUndefined();
 	});
 
-	it('ignora pedidos salvos corrompidos', () => {
-		localStorage.setItem(ORDERS_STORAGE_KEY, '{"ABC123": {"id": 1}}');
-		expect(loadOrder('ABC123')).toBeUndefined();
+	it('não guarda o CPF completo no navegador', () => {
+		saveOrder(createOrder(customer, lines, 'ABC123', now));
+		const stored = Object.values({ ...localStorage }).join();
+		expect(stored).not.toContain('529.982.247-25');
+		expect(loadOrder('ABC123')?.customer.maskedCpf).toBe('***.982.247-**');
 	});
 
-	it('mascara o CPF na confirmação', () => {
-		expect(maskCpf('529.982.247-25')).toBe('***.982.247-**');
+	it('um pedido corrompido não apaga os outros', () => {
+		saveOrder(createOrder(customer, lines, 'BOM', now));
+		localStorage.setItem('loja-svelte:pedido:RUIM', '{"id": 1}');
+		saveOrder(createOrder(customer, lines, 'NOVO', now));
+		expect(loadOrder('RUIM')).toBeUndefined();
+		expect(loadOrder('BOM')?.id).toBe('BOM');
+		expect(loadOrder('NOVO')?.id).toBe('NOVO');
+	});
+
+	it('não confunde propriedades do objeto com pedidos', () => {
+		expect(loadOrder('constructor')).toBeUndefined();
+		expect(loadOrder('__proto__')).toBeUndefined();
+	});
+
+	it('mascara o CPF', () => {
+		expect(maskCpf('52998224725')).toBe('***.982.247-**');
 	});
 });

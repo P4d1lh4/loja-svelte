@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { loadOrder, maskCpf } from '#lib/checkout/orders.ts';
+	import { loadOrder } from '#lib/checkout/orders.ts';
 	import { formatBRL } from '#lib/format/money.ts';
 
 	const order = $derived(loadOrder(page.params.id ?? ''));
@@ -45,7 +45,7 @@
 				{c.neighborhood}, {c.city} – {c.state}<br />
 				CEP {c.cep}
 			</address>
-			<p>E-mail: {c.email}<br />CPF: {maskCpf(c.cpf)}</p>
+			<p>E-mail: {c.email}<br />CPF: {c.maskedCpf}</p>
 		</section>
 	</div>
 
