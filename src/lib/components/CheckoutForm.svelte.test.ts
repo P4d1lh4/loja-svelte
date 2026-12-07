@@ -87,4 +87,32 @@ describe('CheckoutForm', () => {
 		await user.type(street, 'Rua Manual');
 		expect(street).toHaveValue('Rua Manual');
 	});
+
+	it('limpa o endereço preenchido quando o CEP muda', async () => {
+		const { user } = setup();
+		const cep = screen.getByLabelText('CEP');
+		await user.type(cep, '01001000');
+		expect(await screen.findByDisplayValue('Praça da Sé')).toBeVisible();
+		await user.type(cep, '{Backspace}');
+		expect(screen.getByLabelText('Rua')).toHaveValue('');
+		expect(screen.getByLabelText('Estado')).toHaveValue('');
+	});
+
+	it('mantém o que o usuário digitou enquanto o CEP era consultado e não envia antes da resposta', async () => {
+		let answer: (value: Awaited<ReturnType<Lookup>>) => void = () => {};
+		const pending: Lookup = () => new Promise((resolve) => (answer = resolve));
+		const { onsubmit, user } = setup(pending);
+		await user.type(screen.getByLabelText('CEP'), '01001000');
+		await user.type(screen.getByLabelText('Rua'), 'Rua Digitada');
+		await user.click(screen.getByRole('button', { name: 'Confirmar pedido' }));
+		expect(onsubmit).not.toHaveBeenCalled();
+		expect(screen.getByLabelText('CEP')).toHaveFocus();
+
+		answer({
+			status: 'success',
+			data: { street: 'Praça da Sé', neighborhood: 'Sé', city: 'São Paulo', state: 'SP' }
+		});
+		expect(await screen.findByDisplayValue('São Paulo')).toBeVisible();
+		expect(screen.getByLabelText('Rua')).toHaveValue('Rua Digitada');
+	});
 });

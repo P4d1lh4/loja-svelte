@@ -36,24 +36,46 @@
 		return () => (touched[field] = true);
 	}
 
+	const ADDRESS_FIELDS = ['street', 'neighborhood', 'city', 'state'] as const;
+	type AddressValues = Pick<CheckoutValues, (typeof ADDRESS_FIELDS)[number]>;
+
+	/** What the last lookup wrote, so a later CEP change can take back what the user kept. */
+	let autofilled: AddressValues | null = null;
+
+	function addressValues(): AddressValues {
+		const { street, neighborhood, city, state } = values;
+		return { street, neighborhood, city, state };
+	}
+
+	function clearStaleAutofill(): void {
+		if (!autofilled) return;
+		for (const field of ADDRESS_FIELDS) {
+			if (values[field] === autofilled[field]) values[field] = '';
+		}
+		autofilled = null;
+	}
+
 	async function onCepInput(): Promise<void> {
+		clearStaleAutofill();
 		if (!isCompleteCep(values.cep)) {
 			address = { status: 'idle' };
 			return;
 		}
 		const requested = normalizeCep(values.cep);
+		const before = addressValues();
 		address = { status: 'loading' };
 		const result = await lookup(requested);
 		// Ignore answers for a CEP the user has already changed.
 		if (normalizeCep(values.cep) !== requested) return;
 		address = result;
-		if (result.status === 'success') {
-			const { street, neighborhood, city, state } = result.data;
-			values.street = street;
-			values.neighborhood = neighborhood;
-			values.city = city;
-			values.state = state;
+		if (result.status !== 'success') return;
+		const { street, neighborhood, city, state } = result.data;
+		const found: AddressValues = { street, neighborhood, city, state };
+		// Fields the user edited while the lookup was pending keep the user's text.
+		for (const field of ADDRESS_FIELDS) {
+			if (values[field] === before[field]) values[field] = found[field];
 		}
+		autofilled = addressValues();
 	}
 
 	const cepStatus = $derived.by(() => {
@@ -74,6 +96,11 @@
 	async function submit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		submitAttempted = true;
+		if (address.status === 'loading') {
+			// The address on screen may belong to the previous CEP until the lookup answers.
+			form.querySelector<HTMLElement>('#cep')?.focus();
+			return;
+		}
 		if (validation.ok) {
 			onsubmit(validation.data);
 			return;

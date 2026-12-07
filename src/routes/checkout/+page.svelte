@@ -8,14 +8,17 @@
 	import { formatBRL } from '#lib/format/money.ts';
 
 	let saveFailed = $state(false);
+	/** Set once the order is saved, so a second click while navigating cannot save it twice. */
+	let placedOrderId: string | null = null;
 
 	async function placeOrder(customer: CheckoutData): Promise<void> {
-		const order = createOrder(customer, cart.lines, newOrderId(), new Date());
-		if (!saveOrder(order)) {
-			saveFailed = true;
-			return;
+		if (placedOrderId === null) {
+			const order = createOrder(customer, cart.lines, newOrderId(), new Date());
+			saveFailed = !saveOrder(order);
+			if (saveFailed) return;
+			placedOrderId = order.id;
 		}
-		await goto(resolve('/pedido/[id]', { id: order.id }));
+		await goto(resolve('/pedido/[id]', { id: placedOrderId }));
 		cart.clear();
 	}
 </script>
