@@ -94,3 +94,10 @@ test.describe('checkout', () => {
 		await expect(page.getByLabel('Rua')).toBeEditable();
 	});
 });
+
+test('rota desconhecida mostra a página de erro em português', async ({ page }) => {
+	await page.goto('/nao-existe');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada');
+	await page.getByRole('link', { name: 'Ver catálogo' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Catálogo');
+});
