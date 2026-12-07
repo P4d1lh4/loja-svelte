@@ -92,7 +92,7 @@
 		<div class="details">
 			<p class="meta">{categoryLabel(p.category)}{p.brand ? ` · ${p.brand}` : ''}</p>
 			<h1>{p.title}</h1>
-			<p class="meta">Nota {p.rating.toLocaleString('pt-BR')} de 5</p>
+			<p class="meta">Nota {p.rating.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} de 5</p>
 			<p class="price">{formatBRL(p.price)}</p>
 			<p>{p.description}</p>
 

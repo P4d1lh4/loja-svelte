@@ -1,32 +1,15 @@
-import { z } from 'zod';
 import type { Cents } from '#lib/format/money.ts';
 import * as cartOps from './cart.ts';
 import type { Cart, CartProduct } from './cart.ts';
+import { cartSchema } from './schema.ts';
 
 export const CART_STORAGE_KEY = 'loja-svelte:carrinho';
-
-const storedCartSchema = z.array(
-	z.object({
-		product: z.object({
-			id: z.number().int(),
-			title: z.string(),
-			price: z
-				.number()
-				.int()
-				.nonnegative()
-				.transform((n) => n as Cents),
-			thumbnail: z.string(),
-			stock: z.number().int().nonnegative()
-		}),
-		quantity: z.number().int().positive()
-	})
-);
 
 function readCart(storage: Storage | undefined): Cart {
 	try {
 		const raw = storage?.getItem(CART_STORAGE_KEY);
 		if (!raw) return cartOps.emptyCart;
-		const parsed = storedCartSchema.safeParse(JSON.parse(raw));
+		const parsed = cartSchema.safeParse(JSON.parse(raw));
 		return parsed.success ? parsed.data : cartOps.emptyCart;
 	} catch {
 		// Malformed JSON or blocked storage: start with an empty cart instead of crashing the app.

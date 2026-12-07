@@ -55,6 +55,7 @@
 						label={`Quantidade de ${line.product.title}`}
 						value={line.quantity}
 						max={line.product.stock}
+						hideLabel
 						onchange={(q: number) => changeQuantity(line, q)}
 					/>
 					<p class="total">{formatBRL(lineTotal(line))}</p>
@@ -80,6 +81,7 @@
 				<span>Subtotal</span>
 				<span data-testid="subtotal">{formatBRL(cart.subtotal)}</span>
 			</p>
+			<a class="button" href={resolve('/checkout')}>Finalizar compra</a>
 		</section>
 	</div>
 {/if}
@@ -181,6 +183,10 @@
 	.subtotal {
 		font-size: 1.125rem;
 		font-weight: 700;
+	}
+
+	.summary .button {
+		width: 100%;
 	}
 
 	@media (min-width: 48rem) {

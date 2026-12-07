@@ -5,10 +5,12 @@
 		value: number;
 		max: number;
 		min?: number;
+		/** Keeps the label for assistive tech only, for tight layouts like cart rows. */
+		hideLabel?: boolean;
 		onchange: (quantity: number) => void;
 	}
 
-	let { id, label, value, max, min = 1, onchange }: Props = $props();
+	let { id, label, value, max, min = 1, hideLabel = false, onchange }: Props = $props();
 
 	function clamp(n: number): number {
 		return Math.min(max, Math.max(min, Math.trunc(n)));
@@ -24,7 +26,7 @@
 </script>
 
 <div class="quantity">
-	<label for={id}>{label}</label>
+	<label for={id} class:visually-hidden={hideLabel}>{label}</label>
 	<div class="controls">
 		<button
 			type="button"

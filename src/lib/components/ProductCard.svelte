@@ -14,7 +14,9 @@
 		<h2>
 			<a href={resolve('/produto/[id]', { id: String(product.id) })}>{product.title}</a>
 		</h2>
-		<p class="rating">Nota {product.rating.toLocaleString('pt-BR')} de 5</p>
+		<p class="rating">
+			Nota {product.rating.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} de 5
+		</p>
 		<p class="price">{formatBRL(product.price)}</p>
 	</div>
 </article>
