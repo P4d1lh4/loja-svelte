@@ -1,0 +1,25 @@
+{
+	"products": [
+		{
+			"id": 1,
+			"title": "Essence Mascara Lash Princess",
+			"price": 9.99,
+			"thumbnail": "https://cdn.dummyjson.com/product-images/1/thumbnail.webp",
+			"category": "beauty",
+			"rating": 4.94,
+			"stock": 5
+		},
+		{
+			"id": 2,
+			"title": "Eyeshadow Palette with Mirror",
+			"price": 19.99,
+			"thumbnail": "https://cdn.dummyjson.com/product-images/2/thumbnail.webp",
+			"category": "beauty",
+			"rating": 3.28,
+			"stock": 44
+		}
+	],
+	"total": 26,
+	"skip": 12,
+	"limit": 12
+}
