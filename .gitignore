@@ -26,3 +26,6 @@ vite.config.ts.timestamp-*
 test-results
 .vitest
 .claude/
+
+# Local second-review tests (revisar-codex), never committed
+.codex-tests/
