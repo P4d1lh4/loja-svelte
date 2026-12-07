@@ -83,13 +83,13 @@ Os componentes renderizam com `{#if x.status === ...}`. Não existem pares de bo
 
 `src/lib/api/http.ts` tem uma única função, `getJson`, que faz o `fetch`, valida o corpo com um schema Zod e devolve sucesso ou um `AppError`. Ela nunca lança exceção. `products.ts` e `viacep.ts` definem os schemas e convertem os campos para o formato interno. Por exemplo, o preço vira centavos inteiros e a resposta `{"erro": true}` do ViaCEP vira `not-found`. O resto do código confia nos tipos e não valida de novo.
 
-O mesmo vale para o `localStorage`. O carrinho e os pedidos salvos passam por um schema ao serem lidos. JSON quebrado ou num formato antigo resulta em carrinho vazio, sem derrubar a página.
+O mesmo vale para o `localStorage`. O carrinho e os pedidos salvos passam por um schema ao serem lidos. JSON quebrado ou num formato antigo resulta em carrinho vazio, sem derrubar a página. Cada pedido fica numa chave própria, então um registro corrompido não apaga os outros.
 
 ### O carrinho é feito de funções puras
 
 `src/lib/cart/cart.ts` tem `addItem`, `setQuantity`, `removeItem`, `subtotal` e `count`. Cada função recebe um `Cart` (`ReadonlyArray<CartLine>`) e devolve um novo, sem alterar o original. A quantidade nunca passa do estoque. Os testes cobrem essas regras sem Svelte e sem navegador.
 
-`cart.svelte.ts` envolve essas funções numa store com `$state` e `$derived`, e grava no `localStorage` a cada mudança. Os valores em dinheiro usam o tipo `Cents`, um número inteiro de centavos, para que 3 × R$ 9,99 dê exatamente R$ 29,97.
+`cart.svelte.ts` envolve essas funções numa store com `$state` e `$derived`, e grava no `localStorage` a cada mudança. A store escuta o evento `storage`, então um item adicionado em outra aba aparece nesta e não é apagado na próxima gravação. Os valores em dinheiro usam o tipo `Cents`, um número inteiro de centavos, para que 3 × R$ 9,99 dê exatamente R$ 29,97.
 
 ### O filtro do catálogo mora na URL
 
@@ -99,7 +99,7 @@ A busca, a categoria e a página ficam em `?busca=`, `?categoria=` e `?pagina=`.
 
 `src/lib/checkout/schema.ts` define o schema do checkout. `cpf.ts` confere o formato e os dois dígitos verificadores. Cada campo mostra o erro depois de perder o foco ou depois da primeira tentativa de envio. O erro fica ligado ao campo por `aria-describedby`. Ao enviar com erros, o foco vai para o primeiro campo inválido.
 
-O CEP dispara a consulta ao ViaCEP quando tem 8 dígitos. Se o CEP não existe ou a rede falha, uma mensagem pede o endereço manual. Os campos de endereço nunca ficam bloqueados.
+O CEP dispara a consulta ao ViaCEP quando tem 8 dígitos. Se o CEP não existe ou a rede falha, uma mensagem pede o endereço manual. Os campos de endereço nunca ficam bloqueados. Um campo que o usuário editou durante a consulta mantém o texto dele. Se o CEP mudar depois do preenchimento automático, o endereço antigo é apagado, e o envio espera a resposta do ViaCEP.
 
 ## Estratégia de testes
 
@@ -131,7 +131,7 @@ O CSS é escrito à mão, mobile-first, com propriedades customizadas em `src/ap
 
 - A DummyJSON devolve preços em dólar. A loja mostra o mesmo número formatado em reais, sem conversão.
 - Não há pagamento. O checkout não tem campos de cartão e não chama nenhum serviço de cobrança.
-- O pedido fica só no `localStorage` do navegador. Outro navegador não encontra o pedido.
+- O pedido fica só no `localStorage` do navegador. Outro navegador não encontra o pedido. O CPF é salvo já mascarado.
 - A busca e o filtro por categoria não se combinam, por limitação da API.
 - No GitHub Pages, as rotas profundas são servidas pelo `404.html`. A página funciona, mas a resposta HTTP é 404.
 - O CI e o deploy estão em `.github/workflows/`. O deploy publica no GitHub Pages em `/loja-svelte` a cada push na `main`.
