@@ -38,6 +38,17 @@ describe('createCartStore', () => {
 		expect(store.count).toBe(0);
 	});
 
+	it('adota o carrinho gravado por outra aba', () => {
+		const storage = memoryStorage();
+		const thisTab = createCartStore(storage);
+		const otherTab = createCartStore(storage);
+		otherTab.add(product, 2);
+		window.dispatchEvent(new StorageEvent('storage', { key: CART_STORAGE_KEY }));
+		expect(thisTab.count).toBe(2);
+		thisTab.add({ ...product, id: 8 }, 1);
+		expect(createCartStore(storage).count).toBe(3);
+	});
+
 	it('funciona sem storage disponível', () => {
 		const store = createCartStore(undefined);
 		store.add(product, 1);

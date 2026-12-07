@@ -98,7 +98,7 @@
 
 			{#if p.stock === 0}
 				<p class="stock"><strong>Esgotado.</strong></p>
-			{:else if available === 0}
+			{:else if available <= 0}
 				<p class="stock">Você já tem todo o estoque disponível no carrinho.</p>
 			{:else}
 				<p class="stock">

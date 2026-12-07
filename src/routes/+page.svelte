@@ -75,7 +75,13 @@
 <ProductGrid {products} onretry={() => loadProducts(query)}>
 	{#snippet footer(data: ProductPage)}
 		{@const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE))}
-		{#if lastPage > 1}
+		{#if query.page > lastPage}
+			<p class="pagination">
+				<a class="button secondary" href={resolve(routeFor({ ...query, page: lastPage }))}>
+					Ir para a última página
+				</a>
+			</p>
+		{:else if lastPage > 1}
 			<nav class="pagination" aria-label="Paginação">
 				{#if query.page > 1}
 					<a class="button secondary" href={resolve(routeFor({ ...query, page: query.page - 1 }))}>

@@ -57,6 +57,18 @@ describe('ProductGrid', () => {
 		expect(screen.queryByText('Carregando produtos…')).not.toBeInTheDocument();
 	});
 
+	it('oferece a paginação numa página além da última', async () => {
+		const { createRawSnippet } = await import('svelte');
+		const footer = createRawSnippet(() => ({ render: () => '<nav>paginação</nav>' }));
+		render(ProductGrid, {
+			products: { status: 'success', data: { ...page, products: [], total: 26 } },
+			onretry: vi.fn(),
+			footer
+		});
+		expect(screen.getByText('Esta página não tem produtos.')).toBeInTheDocument();
+		expect(screen.getByRole('navigation')).toHaveTextContent('paginação');
+	});
+
 	it('mostra o estado vazio', () => {
 		renderGrid({ status: 'success', data: { ...page, products: [], total: 0 } });
 		expect(screen.getByText('Nenhum produto encontrado.')).toBeInTheDocument();

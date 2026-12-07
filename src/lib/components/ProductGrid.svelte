@@ -8,7 +8,7 @@
 	interface Props {
 		products: RemoteData<ProductPage>;
 		onretry: () => void;
-		/** Rendered under a non-empty list, e.g. pagination. */
+		/** Rendered under the list, and under an empty page past the last one, e.g. pagination. */
 		footer?: Snippet<[ProductPage]>;
 	}
 
@@ -30,9 +30,14 @@
 	<ErrorState error={products.error} title="Não foi possível carregar os produtos" {onretry} />
 {:else if products.data.products.length === 0}
 	<div class="empty">
-		<p><strong>Nenhum produto encontrado.</strong></p>
-		<p>Tente outra busca ou escolha outra categoria.</p>
+		{#if products.data.total > 0}
+			<p><strong>Esta página não tem produtos.</strong></p>
+		{:else}
+			<p><strong>Nenhum produto encontrado.</strong></p>
+			<p>Tente outra busca ou escolha outra categoria.</p>
+		{/if}
 	</div>
+	{#if products.data.total > 0}{@render footer?.(products.data)}{/if}
 {:else}
 	<p class="total">
 		{products.data.total === 1 ? '1 produto' : `${products.data.total} produtos`}

@@ -30,6 +30,11 @@ export function createCartStore(storage: Storage | undefined) {
 	const count = $derived(cartOps.count(lines));
 	const subtotal = $derived(cartOps.subtotal(lines));
 
+	// Another tab changed the cart: adopt its version so the next write does not erase it.
+	globalThis.addEventListener?.('storage', (event) => {
+		if (event.key === CART_STORAGE_KEY) lines = readCart(storage);
+	});
+
 	function commit(next: Cart): void {
 		lines = next;
 		writeCart(storage, next);
